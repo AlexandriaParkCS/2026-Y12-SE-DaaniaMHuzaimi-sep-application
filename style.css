@@ -1,0 +1,23 @@
+/* static/style.css - Custom styles for Gym Tracker */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f8f9fa;
+}
+
+main {
+    flex: 1;
+}
+
+/* Make cards look a bit nicer */
+.card {
+border: none;
+box-shadow: 0 2px 8px rgba(e, 0, B, 0.08);
+}
+
+/* Slightly bigger navbar brand */
+.navbar-brand {
+font-size: 1.3rem;
+}
