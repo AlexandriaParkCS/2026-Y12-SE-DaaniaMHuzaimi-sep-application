@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+from datetime import date
 import os
 
 # app setup
@@ -54,6 +55,12 @@ class WorkoutLog(db.Model):
             'notes':          self.notes
         }
 
+    @classmethod
+    def get_by_user(cls, user_id):
+        """Return all workouts for a user, newest first."""
+        return cls.query.filter_by(user_id=user_id)\
+                        .order_by(cls.date.desc()).all()
+    
     def __repr__(self):
         return f'<WorkoutLog {self.exercise_name} on {self.date}>'
 
@@ -68,6 +75,13 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+
+EXERCISES = [ 
+    'Bench Press', 'Squat', 'Deadlift', 'Overhead Press',
+    'Barbell Row', 'Pull Up', 'Push Up', 'Dumbbell Curl',
+    'Tricep Dip', 'Leg Press', 'Lunges', 'Plank',
+    'Cable Row', 'Lat Pulldown', 'Hip Thrust', 'Other'
+]
 
 @app.route('/')
 def index():
@@ -151,18 +165,94 @@ def logout():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    user = User.query.get(session['user_id'])
-    workouts = WorkoutLog.query.filter_by(user_id=user.id)\
-                                .order_by(WorkoutLog.date.desc())\
-                                .limit(18).all()
+    user     = db.session.get(User, session['user_id'])
+    workouts = WorkoutLog.get_by_user(user.id)  # uses new classmethod
     return render_template('dashboard.html', user=user, workouts=workouts)
 
 
 
+@app.route('/log', methods=['GET', 'POST'])
+@login_required
+def log_workout():
+    """
+    GET  - Show the log workout form.
+    POST - Validate inputs and save the workout to the database.
+    """
+    if request.method == 'POST':
+        exercise = request.form.get('exercise_name', '').strip()
+        sets_str = request.form.get('sets', '').strip()
+        reps_str = request.form.get('reps', '').strip()
+        weight_str = request.form.get('weight_kg', '').strip()
+        log_date = request.form.get('date', '').strip()
+        notes = request.form.get('notes', '').strip()
+    
+        # --Server-side validation ---------------------------------------
+        error = None
+        if not exercise or not sets_str or not reps_str or not weight_str or not log_date:
+            error = 'Please fill in all required fields.'
+        else:
+            # Make sure sets, reps, weight are valid numbers
+            try:
+                sets = int(sets_str)
+                reps = int(reps_str)
+                weight = float(weight_str)
+            except ValueError:
+                error = 'Sets and reps must be whole numbers; weight must be a number.'
+            else:
+                if sets <= 0 or reps <= 0:
+                    error = 'Sets and reps must be greater than zero.'
+                elif weight < 0: 
+                    error = 'Weight cannot be negative.'
+        
+        if error:
+            flash(error, 'danger')
+            # Pass today's date and exercises back so form keeps its values 
+            return render_template('log_workouts.html',
+                                   exercise=EXERCISES,
+                                   today=date.today().isoformat())
+        
+        # Save to db
+        workout = WorkoutLog(
+            user_id         = session['user_id'],
+            exercise_name   = exercise, 
+            sets            = sets,
+            reps            = reps,
+            weight_kg       = weight,
+            date            = log_date, 
+            notes           = notes
+        )
+        db.session.add(workout)
+        db.session.commit()
 
-# run 
+        flash(f'Workout logged: {exercise} - {sets}{reps} at {weight}kg', 'success')
+        return redirect(url_for('dashboard'))
+
+    # GET request - show empty form with today's date pre-filled 
+    return render_template('log_workouts.html',
+                            exercise=EXERCISES,
+                            today=date.today().isoformat())
+@app.route('/delete/<int:workout_id>', methods=['POST'])
+@login_required
+def delete_workout(workout_id):
+    """
+    Delete a workout entry.
+    We check it belongs to the current user before deleting - security!
+    """
+    workout = db.session.get(WorkoutLog, workout_id)
+
+    # Make sure the workout exists AND belongs to this user
+    if workout is None or workout.user_id != session['user_id']:
+        flash('Workout not found.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    db.session.delete(workout)
+    db.session.comnit()
+    flash('Workout deleted.', 'info')
+    return redirect(url_for('dashboard'))
+
+
 if __name__== '__main__':
     with app.app_context():
         db.create_all()
-        print("Database tables created")
-    app.run(debug=True) #
+        print("Database tables created.")
+    app.run(debug=True) 

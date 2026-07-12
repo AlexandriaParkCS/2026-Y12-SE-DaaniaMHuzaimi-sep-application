@@ -1,4 +1,4 @@
-{% extends base.html" %}
+{% extends "base.html" %}
 {% block title %}Login - Gym Tracker{% endblock %}
 
 {% block content %}
@@ -23,7 +23,7 @@
                         required
                         autocomplete="email"
                     />
-                </div
+                </div>
 
                 <!-- Password -->
                 <div class="mb-4">
@@ -45,7 +45,7 @@
             <hr />
             <p class="text-center mb-e">
                 Don't have an account?
-                <a href="{{_url_for('register') }}">Register here</a>
+                <a href="{{ url_for('register') }}">Register here</a>
             </p>
             </div>
         </div>
