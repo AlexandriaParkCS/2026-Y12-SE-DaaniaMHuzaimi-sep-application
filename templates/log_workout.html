@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Log Workout - Gym Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Log a Workout</h4>
+            </div>
+            <div class="card-body p-4">
+
+                <form method="POST" action="{{ url_for('log_workout') }}" novalidate>
+
+                    <!-- Exercise dropdown -->
+                    <div class="mb-3">
+                        <label for="exercise_name" class="form-label">Exercise <span class="text-danger"> *</span></label>
+                        <select class="form-select" id="exercise_name" name="exercise_name" required>
+                            <option value="" selected>Select an exercise ...</option>
+                            {% for ex in exercises %}
+                                <option value="{{ ex }}">{{ ex }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Sets and Reps side by side -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label for="sets" class="form-label">Sets <span class="text-danger"> *</span></label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="sets"
+                                name="sets"
+                                placeholder="e.g. 3"
+                                min="1"
+                                max="99"
+                                required
+                            \>
+                        </div>
+                        <div class="col-6">
+                            <label for="reps" class="form-label">Reps <span class="text-danger"> *</span></label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="reps"
+                                name="reps"
+                                placeholder="e.g. 10"
+                                min="1"
+                                max="999"
+                                required
+                            \>
+                        </div>
+                    </div>
+
+                    <!-- Weight -->
+                    <div class="mb-3">
+                        <label for="weight_kg" class="form-label">Weight (kg) <span class="text-danger"> *</span></label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="weight_kg"
+                            name="weight_kg"
+                            placeholder="e.g. 60.5"
+                            min="0"
+                            step="0.5"
+                            required
+                        />
+                        <div class="form-text">Enter 0 fotbodyweight exercises like push-ups .</div>
+                    </div>
+
+                    <!-- Date = pre-filled with today -->
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date <span class="text-danger"> *</span></label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="date"
+                            name="date"
+                            value="{{ today }}"
+                            required
+                        />
+                    </div>
+
+                    <!-- Optional notes -->
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+                        <textarea
+                            class="form-control"
+                            id="notes"
+                            name="notes"
+                            rows="2"
+                            placeholder="e.g. felt strong today, used wider grip"
+                            maxlength="300"
+                        ></textarea>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            Save Workout
+                        </button>
+                        <a href="{{url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

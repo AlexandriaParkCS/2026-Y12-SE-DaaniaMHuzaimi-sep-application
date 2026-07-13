@@ -2,44 +2,113 @@
 {% block title %}Dashboard - Gym Tracker{% endblock %}
 
 {% block content %}
+
+<!-- Header row -->
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Welcome back, {{ user.username }}! 💪</h2>
-    <a href="#" class="btn btn-primary">+ Log Workout</a>
+    <h2 class="mb-0">Welcome back, {{ user.username }}! </h2>
+    <a href="{{ url_for('log_workout') }}" class="btn btn-primary">+ Log Workout</a>
 </div>
 
-<!-- Recent workouts table -->
-{% if workouts %}
-    <div class="card">
-        <div class="card-header">Recent Workouts</div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr
-                        <th>Date</th>
-                        <th>Exercise</th>
-                        <th>Sets</th>
-                        <th>Reps</th>
-                        <th>Weight (kg)</th>
-                    </tr>
-                </thead>
-                <thody>
-                    {% for w in workouts %}
-                        <tr>
-                            <td>{{ w.date }}</td>
-                            <td>{{ w.exercise_name }}</td>
-                            <td>{{ w.sets }}</td>
-                            <td>{{ w.reps }}</td>
-                            <td>{{ w.weight_kg }}</td>
-                        </tr
-                    {% endfor %}
-                </tbody>
-            </table>
+<!-- Quick stats row -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-2 fw-bold text-primary">{{ workouts | length }}</div>
+            <div class="text-muted small">Total Workouts</div>
         </div>
     </div>
-{% else %}
-    <div class="alert alert-info">
-        No workouts yet - <a href-"#">log your first one !</a>
-    </div>
-{% endif %}
 
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-2 fw-bold text-success">
+                {% if workouts %}
+                    {{ workouts[0].date }}
+                {% else %}
+
+                {% endif %}
+            </div>
+            <div class="text-muted small">Last Session</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-2 fw-bold text-warning">
+                {# Count unique exercises #}
+                {{workouts | map(attribute='exercise_name') | list | unique | list | length }}
+            </div>
+            <div class="text-muted small">Exercises Logged</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-2 fw-bold text-danger">
+                {# Total sets across all workouts #}
+                {{workouts | sum(attribute='sets') }}
+            </div>
+            <div class="text-muted small">Total Sets</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Workout history table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Workout History</span>
+        <span class="badge bg-secondary">{{workouts | length }} entries</span>
+    </div>
+
+    {% if workouts %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Exercise</th>
+                    <th class="text-center">Sets</th>
+                    <th class="text-center">Reps</th>
+                    <th class="text-center">Weight (kg)</th>
+                    <th>Notes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in workouts %}
+                    <tr>
+                        <td>{{w.date }}</td>
+                        <td><strong>{{ w.exercise_name }}</strong></td>
+                        <td class="text-center">{{w.sets }}</td>
+                        <td class="text-center">{{w.reps }}</td>
+                        <td class="text-center">{{w.weight_kg }}</td>
+                        <td class="text-muted small">{{ w.notes if w.notes else '-'}}</td>
+                        <td>
+                            <!-- Delete button - uses a small POST form for security -->
+                            <form method="POST"
+                                    action="{{_url_for('delete_workout', workout_id=w.id) }}"
+                                    onsubmit="return confirm('Delete this workout?')">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        aria-label="Delete workout {{ w.exercise_name }} on {{ w.date }}">
+                                Delete
+                                </button>
+                            </form>   
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="card-body text-center text-muted py-5">
+            <p class="mb-3">No workouts logged yet .</p>
+            <a href="{{ url_for('log_workout') }}" class="btn btn-primary">
+                Log your first workout
+            </a>
+        </div>
+    {% endif %}
+
+</div>
 {% endblock %}

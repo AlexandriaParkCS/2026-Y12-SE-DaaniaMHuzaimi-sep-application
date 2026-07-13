@@ -207,7 +207,7 @@ def log_workout():
         if error:
             flash(error, 'danger')
             # Pass today's date and exercises back so form keeps its values 
-            return render_template('log_workouts.html',
+            return render_template('log_workout.html',
                                    exercise=EXERCISES,
                                    today=date.today().isoformat())
         
@@ -228,7 +228,7 @@ def log_workout():
         return redirect(url_for('dashboard'))
 
     # GET request - show empty form with today's date pre-filled 
-    return render_template('log_workouts.html',
+    return render_template('log_workout.html',
                             exercise=EXERCISES,
                             today=date.today().isoformat())
 @app.route('/delete/<int:workout_id>', methods=['POST'])
