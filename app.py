@@ -123,9 +123,9 @@ def register():
         new_user = User(username=username, email=email)
         new_user.set_password(password) # hashes the password
         db.session.add(new_user)
-        db. session.commit()
+        db.session.commit()
 
-        flash('Account created! Please log in,', 'success')
+        flash('Account created! Please log in.', 'success')
         return redirect(url_for('login'))
     
     return render_template('register.html')
@@ -208,7 +208,7 @@ def log_workout():
             flash(error, 'danger')
             # Pass today's date and exercises back so form keeps its values 
             return render_template('log_workout.html',
-                                   exercise=EXERCISES,
+                                   exercises=EXERCISES,
                                    today=date.today().isoformat())
         
         # Save to db
@@ -224,12 +224,12 @@ def log_workout():
         db.session.add(workout)
         db.session.commit()
 
-        flash(f'Workout logged: {exercise} - {sets}{reps} at {weight}kg', 'success')
+        flash(f'Workout logged: {exercise} - {sets}x{reps} at {weight}kg', 'success')
         return redirect(url_for('dashboard'))
 
     # GET request - show empty form with today's date pre-filled 
     return render_template('log_workout.html',
-                            exercise=EXERCISES,
+                            exercises=EXERCISES,
                             today=date.today().isoformat())
 @app.route('/delete/<int:workout_id>', methods=['POST'])
 @login_required
@@ -246,7 +246,7 @@ def delete_workout(workout_id):
         return redirect(url_for('dashboard'))
 
     db.session.delete(workout)
-    db.session.comnit()
+    db.session.commit()
     flash('Workout deleted.', 'info')
     return redirect(url_for('dashboard'))
 

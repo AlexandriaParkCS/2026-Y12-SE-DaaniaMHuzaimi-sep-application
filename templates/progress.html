@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Progress - Gym Tracker{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Progress</h2>
+
+<!-- Personal Records table -->
+<div class="card mb-4">
+    <div class="card-header">Personal Records (Best Weight per Exercise)</div>
+    {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Exercise</th>
+                        <th class="text-center">Best Weight (kg)</th>
+                        <th class="text-center">Sets x Reps</th>
+                        <th>Date Achieved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                        <tr>
+                            <td><strong>{{r.exercise }}</strong></td>
+                            <td class="text-center text-success fw-bold">{{ r.weight_kg }}</td>
+                            <td class="text-center">{{ r.sets }} x {{r.reps }}</td>|
+                            <td>{{ r.date }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card-body text-muted">
+            No workouts logged yet. <a href="{{ url_for('log_workout') }}">Log one now !< /a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Chart section -->
+{% if logged_exercises %}
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span>Weight Over Time</span>
+
+        <!-- Exercise picker dropdown -->
+        <select id="exercise-picker" class="form-select form-select-sm w-auto"
+                aria-label="Select exercise for chart">
+            {% for ex in logged_exercises %}
+                <option value="{{ ex }}"
+                            {% if ex == selected_exercise %}selected{% endif %}>
+                    {{ ex }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="card-body">
+        <!-- Chart.js canvas - aria-label for accessibility -->
+        <canvas id="progressChart" height="100"
+                aria-label="Line chart showing weight lifted over time for {{ selected_exercise }}"
+                role="img">
+        </canvas>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+    // Initial data passed from Flask/Python into JavaScript via Jinja2
+    let chartDates   = {{ chart_dates | tojson }};
+    let chartWeights = {{ chart_weights | tojson }};
+
+    // Build the Chart.js line chart
+    const ctx = document.getElementById('progressChart').getContext('2d');
+    const progressChart = new Chart(ctx,{
+        type: 'line',
+        data: {
+            labels: chartDates,
+            datasets: [{
+                label: 'Weight (kg)',
+                data: chartWeights,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                borderWidth: 2,
+                pointRadius: 5,
+                tension: 0.3,       // slightly curved line
+                fill: true,
+        }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                    legend: {display: false },
+                    tooltip: {
+                        callbacks: {
+                            // Show "60 kg" in the tooltip instead of just "60" I
+                            label: ctx => ctx.parsed.y + ' kg'
+                        }
+                    }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: { display: true, text: 'Weight (kg)' }
+                },
+                x: {
+                title: { display: true, text: 'Date' }
+                }
+            }
+        }
+    });
+
+    // When user picks a different exercise, fetch new data from our API
+    document.getElementById('exercise-picker').addEventListener('change', async function () {
+        const exercise = this.value;
+
+        // Call our /api/chart-data endpoint - returns JSON
+        const response  = await fetch('/api/chart-data?exercise=${encodeURIComponent(exercise)}');
+        const data      = await response.json();
+
+        // Update the chart with new data (no page reload needed)
+        data.dates;
+        progressChart.data.datasets[0].data = data.weights;
+        progressChart.update();
+    });
+</script>
+{% endblock %}

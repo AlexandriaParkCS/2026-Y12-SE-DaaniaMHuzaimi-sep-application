@@ -25,7 +25,7 @@
                 {% if workouts %}
                     {{ workouts[0].date }}
                 {% else %}
-
+                    -
                 {% endif %}
             </div>
             <div class="text-muted small">Last Session</div>
@@ -36,7 +36,7 @@
         <div class="card text-center py-3">
             <div class="fs-2 fw-bold text-warning">
                 {# Count unique exercises #}
-                {{workouts | map(attribute='exercise_name') | list | unique | list | length }}
+                {{ workouts | map(attribute='exercise_name') | list | unique | list | length }}
             </div>
             <div class="text-muted small">Exercises Logged</div>
         </div>
@@ -46,7 +46,7 @@
         <div class="card text-center py-3">
             <div class="fs-2 fw-bold text-danger">
                 {# Total sets across all workouts #}
-                {{workouts | sum(attribute='sets') }}
+                {{ workouts | sum(attribute='sets') }}
             </div>
             <div class="text-muted small">Total Sets</div>
         </div>
@@ -58,7 +58,7 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>Workout History</span>
-        <span class="badge bg-secondary">{{workouts | length }} entries</span>
+        <span class="badge bg-secondary">{{ workouts | length }} entries</span>
     </div>
 
     {% if workouts %}
@@ -87,7 +87,7 @@
                         <td>
                             <!-- Delete button - uses a small POST form for security -->
                             <form method="POST"
-                                    action="{{_url_for('delete_workout', workout_id=w.id) }}"
+                                    action="{{ url_for('delete_workout', workout_id=w.id) }}"
                                     onsubmit="return confirm('Delete this workout?')">
                                 <button type="submit"
                                         class="btn btn-sm btn-outline-danger"
