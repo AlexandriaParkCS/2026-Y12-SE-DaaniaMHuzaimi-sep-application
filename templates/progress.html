@@ -21,9 +21,9 @@
                 <tbody>
                     {% for r in records %}
                         <tr>
-                            <td><strong>{{r.exercise }}</strong></td>
+                            <td><strong>{{ r.exercise }}</strong></td>
                             <td class="text-center text-success fw-bold">{{ r.weight_kg }}</td>
-                            <td class="text-center">{{ r.sets }} x {{r.reps }}</td>|
+                            <td class="text-center">{{ r.sets }} x {{ r.reps }}</td>
                             <td>{{ r.date }}</td>
                         </tr>
                     {% endfor %}
@@ -32,7 +32,7 @@
         </div>
     {% else %}
         <div class="card-body text-muted">
-            No workouts logged yet. <a href="{{ url_for('log_workout') }}">Log one now !< /a>
+            No workouts logged yet. <a href="{{ url_for('log_workout') }}">Log one now !</a>
         </div>
     {% endif %}
 </div>
@@ -76,57 +76,62 @@
     let chartWeights = {{ chart_weights | tojson }};
 
     // Build the Chart.js line chart
-    const ctx = document.getElementById('progressChart').getContext('2d');
-    const progressChart = new Chart(ctx,{
-        type: 'line',
-        data: {
-            labels: chartDates,
-            datasets: [{
-                label: 'Weight (kg)',
-                data: chartWeights,
-                borderColor: '#0d6efd',
-                backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                borderWidth: 2,
-                pointRadius: 5,
-                tension: 0.3,       // slightly curved line
-                fill: true,
-        }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                    legend: {display: false },
-                    tooltip: {
-                        callbacks: {
-                            // Show "60 kg" in the tooltip instead of just "60" I
-                            label: ctx => ctx.parsed.y + ' kg'
-                        }
-                    }
+   const canvas = document.getElementById('progressChart');
+
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+
+        const progressChart = new Chart(ctx,{
+            type: 'line',
+            data: {
+                labels: chartDates,
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: chartWeights,
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 5,
+                    tension: 0.3,       // slightly curved line
+                    fill: true,
+            }]
             },
-            scales: {
-                y: {
-                    beginAtZero: false,
-                    title: { display: true, text: 'Weight (kg)' }
+            options: {
+                responsive: true,
+                plugins: {
+                        legend: {display: false },
+                        tooltip: {
+                            callbacks: {
+                                // Show "60 kg" in the tooltip instead of just "60" I
+                                label: ctx => ctx.parsed.y + ' kg'
+                            }
+                        }
                 },
-                x: {
-                title: { display: true, text: 'Date' }
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Weight (kg)' }
+                    },
+                    x: {
+                    title: { display: true, text: 'Date' }
+                    }
                 }
             }
-        }
-    });
+        });
 
-    // When user picks a different exercise, fetch new data from our API
-    document.getElementById('exercise-picker').addEventListener('change', async function () {
-        const exercise = this.value;
+        // When user picks a different exercise, fetch new data from our API
+        document.getElementById('exercise-picker').addEventListener('change', async function () {
+            const exercise = this.value;
 
-        // Call our /api/chart-data endpoint - returns JSON
-        const response  = await fetch('/api/chart-data?exercise=${encodeURIComponent(exercise)}');
-        const data      = await response.json();
+            // Call our /api/chart-data endpoint - returns JSON
+            const response  = await fetch(`/api/chart-data?exercise=${encodeURIComponent(exercise)}`);
+            const data      = await response.json();
 
-        // Update the chart with new data (no page reload needed)
-        data.dates;
-        progressChart.data.datasets[0].data = data.weights;
-        progressChart.update();
-    });
+            // Update the chart with new data (no page reload needed)
+            progressChart.data.labels = data.dates;
+            progressChart.data.datasets[0].data = data.weights;
+            progressChart.update();
+        });
+    }
 </script>
 {% endblock %}

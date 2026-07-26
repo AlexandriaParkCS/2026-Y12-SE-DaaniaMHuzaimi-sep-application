@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy GymTracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <!-- Header -->
+        <div class="mb-4">
+            <h2 class="mb-1">Privacy Policy</h2>
+            <p style="color: var(--muted); font-size: .85rem;">Last updated: July 2026</p>
+        </div>
+
+        <!-- 1. What we collect -->
+        <div class="card mb-3">
+            <div class="card-header">1. What Data We Collect</div> I
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-2">When you create an account, we collect :</p>
+                <ul style="padding-left: 1.25rem;">
+                    <li><strong>Username</strong> used to identify you within the app</li>
+                    <li><strong>Email address</strong> used to log in, never shared with third parties</li>
+                    <li><strong>Password</strong> stored as a secure hash, never as plain text</li>
+                </ul>
+                <p class="mb-0 mt-2">When you log a workout, we collect :</p>
+                <ul class="mb-0" style="padding-left: 1.25rem;">
+                    <li>Exercise name, sets, reps, weight (kg), date, and optional notes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. How we store it -->
+        <div class="card mb-3">
+            <div class="card-header">2. How We Store Your Data</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-2">
+                    All data is stored locally in a SQLite database on the server.
+                    Your password is <strong>never stored as plain text</strong> it is hashed using
+                    Werkzeug before being saved. This means even if the database
+                    were accessed by an unauthorised person, your actual password would not be visable.
+                </p>
+                <p class="mb-0">
+                    We do <strong>not</strong> use third-party databases, cloud storage services,
+                    or analytics platforms. Your data does not leave the server.
+                </p>
+            </div>
+        </div>
+
+        <!-- 3. How we use your data -->
+         <div class="card mb-3">
+            <div class="card-header">3. How We Used Your Data</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-0">Your data is used only to:</p>
+                <ul class="mb-0" style="padding-left: 1.25rem;">
+                    <li>Display your personal workout history and progress charts</li>
+                    <li>Calculate your level and XP baNd on Aotal workouts logged</li>
+                    <li>Authenticate you when you log in</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 4. Cookies and sessions -->
+        <div class="card mb-3">
+            <div class="card-header">4. Cookies &amp; Sessions</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-0">
+                    We use a single <strong>session cookie</strong> to keep you logged in while
+                    you use the app. This cookie contains only a signed session ID not your
+                    personal data. It expires when you log out or close your browser.
+                    We do <strong>not</strong> use advertising cookies, tracking cookies, or
+                     any third-party analytics.
+                </p>
+            </div>
+        </div>
+
+        <!-- 5. Sharing -->
+        <div class="card mb-3">
+            <div class="card-header">5. Data Sharing</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-0">
+                    We do <strong>not</strong> sell, rent, or share your personal data with
+                    any third parties. Your workout data is private to your account only.
+                </p>
+            </div>
+        </div>
+
+        <!-- 6. Your rights -->
+        <div class="card mb-3">
+            <div class="card-header">6. Your Rights &amp; Control</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-2">You are in full control of your data :</p>
+                <ul class="mb-0" style="padding-left: 1.25rem;">
+                    <li>You can <strong>edit</strong> any workout entry from your dashboard</li>
+                    <li>You can <strong>delete</strong> any workout entry at any time</li>
+                    <li>To request full account deletion, contact the administrator</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 7. Security -->
+        <div class="card mb-4">
+            <div class="card-header">7. Security Measures</div>
+            <div class="card-body" style="line-height: 1.8; color: #444;">
+                <p class="mb-2">The following security measures are in place :</p>
+                <ul class="mb-0" style="padding-left: 1.25rem;">
+                    <li>Passwords hashed with Werkzeug</li>
+                    <li>Session tokens signed with a secret key cannot be tampered with</li>
+                    <li>All routes that access personal data require login</li>
+                    <li>Ownership verified before any edit or delete action</li>
+                    <li>Server-side input validation on all forms</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

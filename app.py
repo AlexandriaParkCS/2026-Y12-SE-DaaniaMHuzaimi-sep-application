@@ -1,9 +1,12 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from datetime import date
 import os
+
+# Import our helper functions from utlis.py
+from utils import calculate_level, get_personal_records, get_chart_data
 
 # app setup
 app = Flask(__name__)
@@ -167,7 +170,10 @@ def logout():
 def dashboard():
     user     = db.session.get(User, session['user_id'])
     workouts = WorkoutLog.get_by_user(user.id)  # uses new classmethod
-    return render_template('dashboard.html', user=user, workouts=workouts)
+    # added progression 
+    level_info = calculate_level(len(workouts))
+    return render_template('dashboard.html', user=user, 
+                           workouts=workouts, level_info=level_info)
 
 
 
@@ -251,8 +257,54 @@ def delete_workout(workout_id):
     return redirect(url_for('dashboard'))
 
 
-if __name__== '__main__':
+
+#progress pagge 
+
+@app.route('/progress')
+@login_required
+def progress():
+    """Show personal records and Chart.js line chart per exercise."""
+    workouts         = WorkoutLog.get_by_user(session['user_id'])
+    records          = get_personal_records (workouts)
+    logged_exercises = sorted(set(w.exercise_name for w in workouts))
+
+    default_exercise = records[0]['exercise'] if records else ''
+    selected         = request.args.get('exercise', default_exercise)
+    dates, weights   = get_chart_data(workouts, selected)
+
+    return render_template(
+        'progress.html',
+        records=records,
+        logged_exercises=logged_exercises,
+        selected_exercise=selected,
+        chart_dates=dates,
+        chart_weights=weights,
+    )
+
+# charts
+
+
+@app.route('/api/chart-data')
+@login_required
+def chart_data():
+    """
+    Returns JSON data for Chart.js when user switches exercise in the dropdown.
+    This is a mini API - it returns data, not a web page.
+    """
+    exercise        = request.args.get('exercise', '')
+    workouts        = WorkoutLog.get_by_user(session['user_id'])
+    dates, weights  = get_chart_data(workouts, exercise)
+    return jsonify({'dates': dates, 'weights': weights})
+
+if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         print("Database tables created.")
-    app.run(debug=True) 
+    app.run(debug=True)
+
+# offline fallback
+@app.route('/offline')
+def offline():
+    """Shown by the service worker when the user is offline. """
+    return render_template('offline.html')
+

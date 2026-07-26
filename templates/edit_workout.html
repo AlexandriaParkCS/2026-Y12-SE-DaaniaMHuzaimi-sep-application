@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Workout - GymTracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Edit Workout</h4>
+            </div>
+            <div class="card-body p-4">
+
+                <form method="POST" action="{{ url_for('edit_workout', workout_id=workout.id) }}" novalidate>
+
+                    <!-- Exercise dropdown - pre-selected with existing value -->
+                    <div class="mb-3">
+                        <label for="exercise_name" class="form-label">Exercise <span class="text-danger"> *< /span></label>
+                        <select class="form-select" id="exercise_name" name="exercise_name" required>
+                            {% for ex in exercises %}
+                                <option value="{{ ex }}"
+                                        {% if ex == workout.exercise_name %}selected{% endif %}>
+                                    {{ ex }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Sets and Reps side by side - pre-filled -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label for="sets" class="form-label">Sets <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="sets" name="sets"
+                                    value="{{workout.sets }}" min="1" max="99" required />
+                        </div>
+                        <div class="col-6">
+                            <label for="reps" class="form-label">Reps <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="reps" name="reps"
+                                    value="{{ workout.reps }}" min="1" max="999" required />
+                        </div>
+                    </div>
+
+                    <!-- Weight - pre-filled -->
+                    <div class="mb-3">
+                        <label for="weight_kg" class="form-label">Weight (kg) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="weight_kg" name="weight_kg"
+                                value="{{workout.weight_kg }}" min="0" step="0.5" required />
+                        <div class="form-text">Enter 0 for bodyweight exercises.</div>
+                    </div>
+
+                    <!-- Date - pre-filled -->
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date" name="date"
+                                value="{{ workout.date }}" required />
+                    </div>
+
+                    <!-- Notes - pre-filled -->
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+                        <textarea class="form-control" id="notes" name="notes"
+                                    rows="2" maxlength="300"
+                                    placeholder="e.g. felt strong today, used wider grip">{{ workout.notes }}</textarea>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
+                        <a href="{{_url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
