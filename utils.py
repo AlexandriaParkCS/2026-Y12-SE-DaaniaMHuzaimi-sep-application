@@ -26,7 +26,7 @@ def calculate_level(total_workouts):
         (110, 7,   "Advanced"),
         (150, 8,   "Elite"),
         (200, 9,   "Champion"),
-        (260, 10,   "Legand"),
+        (260, 10,   "Legend"),
     ]
 
     #Find which level the user is currently on
@@ -35,10 +35,10 @@ def calculate_level(total_workouts):
         if total_workouts >= threshold:
             current_level_index = i
 
-    level_data      = LEVELS[current_level_index]
-    next_title      = next_level_data[1]
-    level_end       = next_level_data[2]
-    xp_current      = next_level_data[0]    # workouts needed to reach current level
+    level_data = LEVELS[current_level_index]
+    level_num           = level_data[1]
+    level_title         = level_data[2]
+    level_start         = level_data[0]    # workouts needed to reach current level
 
     #Work out progress toward next level
     if current_level_index + 1 < len(LEVELS):

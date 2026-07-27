@@ -296,15 +296,84 @@ def chart_data():
     dates, weights  = get_chart_data(workouts, exercise)
     return jsonify({'dates': dates, 'weights': weights})
 
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        print("Database tables created.")
-    app.run(debug=True)
+#privacy policy 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
+@app.route('/edit/<int:workout_id>', methods=['GET', 'POST'])
+@login_required 
+def edit_workout(workout_id):
+    """
+    GET - Show the edit form pre-filled with the existing workout data.
+    POST - Validate and save the updated values.
+    Security: check the workout belongs to the logged-in user before doing anything.
+    """
+
+    workout = db.session.get(WorkoutLog, workout_id)
+
+    # Security check - must exist AND belong to this user
+    if workout is None or workout.user_id != session['user_id']:
+        flash('Workout not found.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    if request.method == 'POST':
+        exercise = request.form.get('exercise_name', '').strip()
+        sets_str = request.form.get('sets', '').strip()
+        reps_str = request. form.get('reps', '').strip()
+        weight_str = request.form.get('weight_kg','').strip()
+        log_date = request.form.get('date', '').strip()
+        notes = request.form.get('notes', '').strip()
+
+    # Server-side validation (same rules as log workout)
+        error = None
+        if not exercise or not sets_str or not reps_str or not weight_str or not log_date:
+            error = 'Please fill in all required fields.'
+        else:
+            try:
+                sets    = int(sets_str)
+                reps    = int(reps_str)
+                weight  = float(weight_str)
+            except ValueError:
+                error = 'Sets and reps must be whole numbers; weight must be a number.'
+            else: 
+                if sets <= 0 or reps <= 0:
+                    error = 'Sets and reps must be greater than zero.'
+                elif weight < 0:
+                    error = 'Weight cannot be negative.'
+
+            if error:
+                flash(error, 'danger')
+                return render_template('edit_workout.html',
+                                        workout=workout, exercises=EXERCISES)
+
+            # Update the existing row in the database
+            workout.exercise_name  = exercise
+            workout.sets            = sets
+            workout.reps            = reps
+            workout.weight_kg       = weight
+            workout.date            = log_date
+            workout.notes           = notes
+            db.session.commit()
+
+            flash(f'Workout updated: {exercise} - {sets}x{reps} at {weight}kg', 'success')
+            return redirect(url_for('dashboard'))
+
+    # GET - show form pre-filled with current values
+    return render_template('edit_workout.html',
+                           workout=workout, exercises=EXERCISES)
 
 # offline fallback
 @app.route('/offline')
 def offline():
     """Shown by the service worker when the user is offline. """
     return render_template('offline.html')
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+        print("Database tables created.")
+    app.run(debug=True)
+
+
 

@@ -15,7 +15,7 @@
 
                     <!-- Exercise dropdown - pre-selected with existing value -->
                     <div class="mb-3">
-                        <label for="exercise_name" class="form-label">Exercise <span class="text-danger"> *< /span></label>
+                        <label for="exercise_name" class="form-label">Exercise <span class="text-danger">*</span></label>
                         <select class="form-select" id="exercise_name" name="exercise_name" required>
                             {% for ex in exercises %}
                                 <option value="{{ ex }}"
@@ -66,7 +66,7 @@
                     <!-- Buttons -->
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
-                        <a href="{{_url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </form>
 
